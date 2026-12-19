@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GOLD AI TRADER</string>
+    <string name="title_activity_main">GOLD AI TRADER</string>
+    <string name="package_name">com.goldaitrader.app</string>
+    <string name="custom_url_scheme">com.goldaitrader.app</string>
+</resources>

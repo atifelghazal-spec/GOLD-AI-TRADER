@@ -1,0 +1,11 @@
+GOLD AI TRADER - proyecto Android
+
+Este proyecto es una aplicación de interfaz y simulación local. No está conectada a MetaTrader 5 y no ejecuta operaciones reales.
+
+Para generar una APK:
+1. Sube el contenido de esta carpeta a un repositorio GitHub.
+2. Abre Actions.
+3. Ejecuta "Build GOLD AI TRADER APK" con Run workflow.
+4. Descarga el artefacto GOLD-AI-TRADER-debug-apk y extrae app-debug.apk.
+
+No subas claves, contraseñas ni tokens al repositorio.
