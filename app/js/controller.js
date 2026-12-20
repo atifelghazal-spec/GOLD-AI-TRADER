@@ -1,11 +1,27 @@
 window.GoldController = (() => {
   let active = false;
-  let lastAction = "ESPERANDO";
+  let position = null;
   let history = [];
+  let lastAction = "ESPERANDO PRECIOS";
+  let dayKey = new Date().toISOString().slice(0,10);
+
+  const account = {
+    equity:10000,
+    dailyLoss:0,
+    openPositions:0
+  };
+
+  function resetDailyLoss() {
+    const today = new Date().toISOString().slice(0,10);
+    if (today !== dayKey) {
+      dayKey = today;
+      account.dailyLoss = 0;
+    }
+  }
 
   function start() {
     active = true;
-    lastAction = "MOTOR ACTIVADO";
+    lastAction = "ESPERANDO DATOS";
     return lastAction;
   }
 
@@ -15,69 +31,129 @@ window.GoldController = (() => {
     return lastAction;
   }
 
-  function processSignal(signal, prices) {
+  function ingestCandles(candles,spreadEstimate) {
     if (!active) {
-      return { ok: false, message: "Motor detenido" };
+      return {action:"WAIT",reason:"Motor detenido"};
     }
 
-    if (GoldBasket.getStatus().count > 0) {
-      return {
-        ok: false,
-        message: "Ya existe una cesta abierta"
-      };
+    resetDailyLoss();
+
+    const market = GoldAI.analyze(candles);
+    if (!market.valid) {
+      lastAction = market.reason;
+      return {action:"WAIT",reason:market.reason};
     }
 
-    if (!["BUY", "SELL"].includes(signal)) {
-      return {
-        ok: false,
-        message: "Esperando señal válida"
-      };
+    const price = market.price;
+
+    if (position) {
+      const exit = GoldEntryExit.manage(position,price);
+
+      if (exit.close) {
+        const movement = position.direction === "BUY"
+          ? price-position.entryPrice
+          : position.entryPrice-price;
+
+        // Unidades expresadas en onzas ficticias.
+        // Coste estimado, no spread real de un bróker.
+        const estimatedCost = spreadEstimate*position.units;
+        const profit = movement*position.units-estimatedCost;
+
+        GoldLearning.record({
+          profit,
+          direction:position.direction,
+          reason:exit.reason
+        });
+
+        const closed = {
+          direction:position.direction,
+          entry:position.entryPrice,
+          exit:price,
+          units:position.units,
+          profit,
+          reason:exit.reason,
+          timestamp:new Date().toISOString()
+        };
+
+        history.push(closed);
+        if (history.length > 500) history.shift();
+
+        account.equity += profit;
+        if (profit < 0) {
+          account.dailyLoss += Math.abs(profit);
+        }
+
+        position = null;
+        account.openPositions = 0;
+        lastAction = "OPERACIÓN CERRADA";
+
+        return {
+          action:"CLOSED",
+          profit,
+          reason:exit.reason
+        };
+      }
+
+      return {action:"HOLD",price};
     }
 
-    const result = GoldBasket.openBasket(signal, prices);
-    lastAction = result.message;
-
-    return result;
-  }
-
-  function monitor(prices, costs = 0) {
-    if (!active) {
-      return { ok: false, message: "Motor detenido" };
+    const risk = GoldRiskManager.validate(account);
+    if (!risk.allowed) {
+      lastAction = risk.reason;
+      return {action:"WAIT",reason:risk.reason};
     }
 
-    const result = GoldBasket.updatePrices(prices, costs);
-
-    if (result.ok && result.closeReady) {
-      const closed = GoldBasket.closeBasket();
-
-      history.push({
-        direction: closed.positions[0].direction,
-        positions: closed.positions.length,
-        netProfit: result.netProfit,
-        timestamp: new Date().toISOString()
-      });
-
-      lastAction = "CESTA CERRADA EN SIMULACIÓN";
-
-      return {
-        ...result,
-        closed: true,
-        closeResult: closed,
-        message: lastAction
-      };
+    const decision = GoldEntryExit.evaluate(market,spreadEstimate);
+    if (decision.action === "WAIT") {
+      lastAction = decision.reason;
+      return decision;
     }
 
-    return result;
+    const units = Math.min(
+      GoldRiskManager.config.maxUnits,
+      risk.maxRiskMoney/decision.stopDistance
+    );
+
+    if (!Number.isFinite(units) || units <= 0) {
+      return {action:"WAIT",reason:"Tamaño inválido"};
+    }
+
+    position = {
+      direction:decision.action,
+      entryPrice:price,
+      units,
+      stopLoss:decision.action === "BUY"
+        ? price-decision.stopDistance
+        : price+decision.stopDistance,
+      takeProfit:decision.action === "BUY"
+        ? price+decision.targetDistance
+        : price-decision.targetDistance
+    };
+
+    account.openPositions = 1;
+    lastAction = "OPERACIÓN SIMULADA ABIERTA";
+
+    return {
+      action:decision.action,
+      entry:price,
+      units,
+      stopLoss:position.stopLoss,
+      takeProfit:position.takeProfit,
+      reason:decision.reason
+    };
   }
 
   function getStatus() {
     return {
       active,
       lastAction,
-      basket: GoldBasket.getStatus(),
-      history: [...history]
+      position,
+      history:[...history],
+      account:{...account},
+      stats:GoldLearning.statistics(),
+      ai:GoldAI.status()
     };
   }
 
-  return { start, stop, processSignal, monitor, getStatus };
+  return {start,stop,ingestCandles,getStatus};
 })();
