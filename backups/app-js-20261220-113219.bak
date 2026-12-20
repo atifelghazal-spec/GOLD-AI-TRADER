@@ -1,0 +1,154 @@
+(() => {
+  let started = false;
+  let samples = [];
+  let lastPrice = null;
+
+  const main = document.querySelector("main") || document.body;
+
+  let panel = document.getElementById("gold-live-panel");
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "gold-live-panel";
+    main.appendChild(panel);
+  }
+
+  panel.innerHTML = `
+    <div style="background:#111827;color:white;padding:18px;border-radius:15px;font-family:Arial">
+      <h2 style="color:#eab308">GOLD AI TRADER</h2>
+      <p>PRECIO DEL ORO XAU/USD</p>
+      <h1 id="live-price" style="color:#eab308">Esperando precio...</h1>
+      <p id="live-updated">Sin conexión</p>
+      <hr>
+      <p>ESTADO: <strong id="live-status">DETENIDO</strong></p>
+      <p>SEÑAL: <strong id="live-signal">WAIT</strong></p>
+      <p>MUESTRAS: <strong id="live-samples">0 / 30</strong></p>
+      <p id="live-message">Pulsa INICIAR para comenzar.</p>
+      <button id="live-start" style="background:#16a34a;color:white;padding:14px;border:0;border-radius:8px">INICIAR ROBOT</button>
+      <button id="live-stop" style="background:#dc2626;color:white;padding:14px;border:0;border-radius:8px">DETENER</button>
+      <p style="font-size:12px;color:#aaa;margin-top:18px">
+        Modo simulación. No envía órdenes reales a MetaTrader 5.
+      </p>
+    </div>
+  `;
+
+  const $ = id => document.getElementById(id);
+
+  function show(id, value) {
+    const el = $(id);
+    if (el) el.textContent = value;
+  }
+
+  function start() {
+    if (started) return;
+
+    if (!window.GoldPriceFeed || !window.GoldController) {
+      show("live-status", "ERROR");
+      show("live-message", "Faltan módulos del robot. Comprueba los scripts.");
+      return;
+    }
+
+    started = true;
+    samples = [];
+
+    try {
+      GoldController.start();
+
+      show("live-status", "CONECTANDO");
+      show("live-message", "Conectando con el precio público del oro...");
+
+      GoldPriceFeed.start(onPrice, onError);
+    } catch (error) {
+      started = false;
+      show("live-status", "ERROR");
+      show("live-message", error.message);
+    }
+  }
+
+  function stop() {
+    started = false;
+
+    if (window.GoldPriceFeed) GoldPriceFeed.stop();
+    if (window.GoldController) GoldController.stop();
+
+    show("live-status", "DETENIDO");
+    show("live-message", "Análisis detenido.");
+  }
+
+  function onPrice(data) {
+    if (!started) return;
+
+    lastPrice = data.price;
+
+    show("live-price", Number(data.price).toFixed(2) + " USD");
+    show("live-updated", "Actualizado: " + new Date(data.updatedAt).toLocaleTimeString());
+
+    const previous = samples.length
+      ? samples[samples.length - 1].close
+      : data.price;
+
+    samples.push({
+      open: previous,
+      high: Math.max(previous, data.price) + 0.01,
+      low: Math.min(previous, data.price) - 0.01,
+      close: data.price
+    });
+
+    if (samples.length > 200) samples.shift();
+
+    show("live-samples", samples.length + " / 30");
+
+    if (samples.length < 30) {
+      show("live-status", "RECOGIENDO DATOS");
+      show("live-signal", "WAIT");
+      show("live-message", "Muestras recibidas: " + samples.length + ". Esperando 30.");
+      return;
+    }
+
+    try {
+      const result = GoldController.ingestCandles(samples, 0.50);
+
+      show("live-status", "ANALIZANDO");
+      show("live-signal", result.action || "WAIT");
+
+      if (result.action === "BUY" || result.action === "SELL") {
+        show("live-message", "Operación simulada: " + result.action +
+          " · Entrada: " + Number(result.entry).toFixed(2));
+      } else if (result.action === "CLOSED") {
+        show("live-message", "Operación simulada cerrada. Resultado: " +
+          Number(result.profit).toFixed(2) + " USD");
+      } else {
+        show("live-message", result.reason || "Analizando mercado.");
+      }
+    } catch (error) {
+      show("live-status", "ERROR DE ANÁLISIS");
+      show("live-message", error.message);
+    }
+  }
+
+  function onError(message) {
+    show("live-status", "ERROR DE CONEXIÓN");
+    show("live-message", message);
+  }
+
+  // Un único controlador para los botones antiguos y nuevos.
+  ["start", "gold-start", "live-start"].forEach(id => {
+    const button = $(id);
+    if (button) button.addEventListener("click", event => {
+      event.preventDefault();
+      start();
+    });
+  });
+
+  ["stop", "gold-stop", "live-stop"].forEach(id => {
+    const button = $(id);
+    if (button) button.addEventListener("click", event => {
+      event.preventDefault();
+      stop();
+    });
+  });
+
+  show("live-status", "PREPARADO");
+  show("live-message", "Pulsa INICIAR ROBOT para comenzar.");
+
+  console.log("GOLD AI TRADER: interfaz preparada");
+})();

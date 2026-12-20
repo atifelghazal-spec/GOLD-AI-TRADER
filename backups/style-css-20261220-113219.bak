@@ -1,0 +1,104 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 22px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #39301a;
+  padding-bottom: 20px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #e8bd54;
+}
+
+.logo span {
+  color: white;
+}
+
+header small, p, label {
+  color: #aaa;
+}
+
+.market, .status, .stats, .settings {
+  background: #151515;
+  border: 1px solid #332a18;
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 20px;
+}
+
+.market h1 {
+  font-size: 42px;
+  color: #e8bd54;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.stats h2, .settings h3 {
+  color: #e8bd54;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.indicator {
+  width: 13px;
+  height: 13px;
+  background: #d49b36;
+  border-radius: 50%;
+}
+
+label {
+  display: block;
+  margin: 17px 0 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  background: #252525;
+  color: white;
+  border: 1px solid #514124;
+  border-radius: 8px;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 18px;
+  background: #d6aa46;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.secondary {
+  background: #292929;
+  color: white;
+}
+
+.notice {
+  text-align: center;
+  font-size: 11px;
+  margin-top: 25px;
+}
