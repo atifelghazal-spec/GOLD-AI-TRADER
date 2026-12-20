@@ -341,3 +341,27 @@ td {
     padding: 22px;
   }
 }
+
+/* Panel de control tipo terminal */
+.dashboard{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:14px;align-items:start}
+.left-column,.right-column{min-width:0}
+.account-card{margin-top:14px}
+.account-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #252b35;font-size:12px;color:var(--muted)}
+.account-line strong{color:#f5f5f5;text-align:right;font-variant-numeric:tabular-nums}
+.switch-row{display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-size:12px}
+.switch-row input{width:20px;height:20px;accent-color:var(--gold)}
+.section-card label{display:block;color:var(--muted);font-size:11px;margin:14px 0 7px}
+.section-card select,.section-card input[type=number]{width:100%;padding:12px;border:1px solid #343b48;border-radius:9px;background:#0b0f16;color:#fff;font-size:13px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.mode-button{padding:12px 5px;border:1px solid #394150;border-radius:9px;background:#171d27;color:#dce1e8;font-size:10px;font-weight:800}
+.mode-button.selected{border-color:var(--gold);background:#d6aa4620;color:var(--gold)}
+.range-row{display:flex;align-items:center;gap:12px}.range-row input{flex:1;accent-color:var(--gold)}.range-row strong{color:var(--gold);font-size:13px;white-space:nowrap}
+.tiny{font-size:10px}.basket-total{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #303744;margin-top:12px;padding-top:13px;color:var(--muted);font-size:10px}.basket-total strong{font-size:15px;color:var(--gold)}
+.compact{grid-template-columns:1fr 1fr;margin-top:0}.compact .stat-card{padding:12px 8px}.compact .stat-value{font-size:18px}
+.close-button{grid-column:1/-1;min-height:44px;border:1px solid #6d3338;border-radius:10px;background:#3a171b;color:#ff9da2;font-weight:800}
+.buy-text{color:var(--green)!important}.sell-text{color:var(--red)!important}
+@media(max-width:700px){.dashboard{grid-template-columns:1fr}.topbar{align-items:flex-start}.brand{font-size:20px}.connection{font-size:9px}.controls{grid-template-columns:1fr 1fr}.controls .close-button{grid-column:1/-1}.hero,.robot-card,.signal-card,.section-card{padding:15px}}
+
+/* Indicadores del análisis IA */
+.ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 12px}.ai-grid>div{background:#0b0f16;border:1px solid #252b35;border-radius:10px;padding:12px;min-width:0}.ai-grid span{display:block;color:var(--muted);font-size:9px;letter-spacing:.6px;font-weight:700}.ai-grid strong{display:block;color:var(--gold);font-size:16px;margin-top:8px;overflow-wrap:anywhere}.ai-analysis{border-color:#4b3b20}.ai-analysis .section-heading{color:#e8bd54}
+@media(max-width:649px){.dashboard{display:block}.ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

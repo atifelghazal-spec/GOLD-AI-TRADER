@@ -1,0 +1,19 @@
+GOLD AI TRADER - PANEL IA MULTIACTIVO Y CESTA DE 5 (SIMULACIÓN)
+
+INCLUYE
+- Panel visual de control completo, adaptado a móvil y escritorio.
+- Precio público XAUUSD de lunes a viernes y BTCUSD sábado/domingo en modo AUTO.
+- Selector manual de mercado.
+- Panel de análisis IA con tendencia EMA 9/21, RSI 14, ATR 14 y fuerza de señal.
+- Señal BUY, SELL o WAIT basada en confluencia de indicadores técnicos.
+- Cesta de cinco posiciones SIMULADAS en la misma dirección.
+- Objetivo neto configurable entre 0,75 y 1,50 EUR (conversión orientativa fija a USD).
+- Stop de cesta, bloqueo de nuevas entradas, cierre manual e historial.
+- Balance y resultados simulados.
+
+IMPORTANTE
+Esta versión funciona sin Exness ni MetaTrader 5. No envía órdenes reales. Los precios de fuentes públicas pueden diferir de los precios ejecutables de Exness. No se modelan con precisión spread, comisiones, swap, deslizamiento, margen ni especificaciones del contrato. Los resultados son simulados y no garantizan beneficios.
+
+INSTALACIÓN DESDE TERMUX
+1. Descarga este ZIP y colócalo en la carpeta Descargas del móvil.
+2. En Termux ejecuta los comandos indicados en el chat para copiar el proyecto y compilar mediante GitHub Actions.

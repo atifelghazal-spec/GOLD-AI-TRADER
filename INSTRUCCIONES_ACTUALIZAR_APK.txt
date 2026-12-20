@@ -1,0 +1,28 @@
+GOLD AI TRADER - PANEL PARA APK
+
+Esta versión incorpora:
+- Panel inspirado en la referencia visual.
+- 5 operaciones simuladas por cesta, todas BUY o todas SELL según la señal.
+- Modo BUY ONLY, SELL ONLY o BUY + SELL / señal IA.
+- Cierre simulado por objetivo neto configurable entre 0,75 y 1,50 EUR.
+- Stop de cesta y límite diario de pérdidas simulado.
+- Selección AUTO: XAUUSD de lunes a viernes y BTCUSD sábado/domingo, con cambio automático si la app sigue abierta.
+- Selector manual de mercado, balance, equity estimada, estadísticas e historial.
+
+IMPORTANTE: esta APK todavía NO está conectada a Exness ni a MT5. No envía órdenes al broker. El balance, las posiciones y los beneficios son simulados. No usar para operar con dinero real ni interpretar las cifras como resultados de Exness.
+
+COMPILAR APK CON GITHUB ACTIONS DESDE TERMUX:
+1. Extrae este ZIP dentro de la carpeta de tu proyecto GOLD_AI_TRADER, sobrescribiendo los archivos existentes.
+2. En Termux ejecuta:
+   cd ~/GOLD_AI_TRADER
+   npm ci
+   npx cap sync android
+   git add .
+   git commit -m "Actualizar panel GOLD AI TRADER"
+   git push origin main
+3. En GitHub abre el repositorio, entra en Actions y espera a que termine "Build GOLD AI TRADER APK".
+4. Abre la ejecución terminada y descarga el artefacto "GOLD-AI-TRADER-debug-apk". Dentro está app-debug.apk.
+
+Si git indica que no hay cambios, revisa que hayas extraído el ZIP sobre la carpeta correcta. No compartas contraseñas ni tokens.
+
+Para conexión real con MT5 será necesario desarrollar un EA MQL5 y un puente seguro para MT5 de escritorio en Windows/VPS. No se deben guardar credenciales de trading dentro de la APK.
