@@ -33,7 +33,7 @@
   function text(id, value) { const el=$(id); if(el) el.textContent=value; }
   function signal(action, detail) { const el=$("signal"); el.textContent=action; el.className="signal "+(action==="BUY"?"buy":action==="SELL"?"sell":"wait"); text("signal-detail",detail); }
   function drawChart(){ if(samples.length<2)return; const v=samples.map(x=>x.close),min=Math.min(...v),max=Math.max(...v),r=max-min||1; $("chart-line").setAttribute("points",v.map((p,i)=>`${i/(v.length-1)*600},${165-(p-min)/r*150}`).join(" ")); }
-  function getSignal(){ return GoldAI.analyze(samples); }
+  function getSignal(){ return GoldAI.analyze(samples, market); }
   function renderAI(a){
     if(!a || !a.valid){text("ai-trend","Calculando");text("ai-rsi","—");text("ai-atr","—");text("ai-score","—");text("ai-explanation",a?.reason || "Esperando datos suficientes.");return;}
     text("ai-trend",a.emaFast>a.emaSlow?"ALCISTA":a.emaFast<a.emaSlow?"BAJISTA":"LATERAL");

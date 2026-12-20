@@ -1,10 +1,12 @@
 window.GoldAI = (() => {
   let observations = 0;
   let lastAnalysis = null;
+  let selectedMarket = "XAUUSD";
 
-  function analyze(candles) {
+  function analyze(candles, symbol = selectedMarket) {
     observations++;
-    const market = GoldMarketAnalyzer.analyze(candles);
+    selectedMarket = symbol === "BTCUSD" ? "BTCUSD" : "XAUUSD";
+    const market = GoldMarketAnalyzer.analyze(candles, selectedMarket);
 
     if (!market.valid) {
       return {
@@ -21,7 +23,7 @@ window.GoldAI = (() => {
   function status() {
     return {
       mode:"REAL PRICE / PAPER TRADING",
-      market:"XAUUSD",
+      market:selectedMarket,
       observations,
       lastAnalysis
     };

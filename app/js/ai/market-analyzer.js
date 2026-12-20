@@ -8,7 +8,7 @@ window.GoldMarketAnalyzer = (() => {
     return result;
   }
 
-  function analyze(candles) {
+  function analyze(candles, symbol = "XAUUSD") {
     if (!Array.isArray(candles) || candles.length < 30) {
       return {valid:false, action:"WAIT", reason:"Esperando 30 muestras"};
     }
@@ -64,7 +64,7 @@ window.GoldMarketAnalyzer = (() => {
 
     return {
       valid:true,
-      market:"XAUUSD",
+      market:symbol === "BTCUSD" ? "BTCUSD" : "XAUUSD",
       price:closes[closes.length-1],
       emaFast:fast,
       emaSlow:slow,
