@@ -47,16 +47,35 @@
   function openCycle(direction){
     if(basket.length||locked||!$("auto").checked||mode==="LOCK")return;
     if(dailyLoss >= balance * 0.01){text("robot-status","LÍMITE DIARIO");text("robot-message","Entradas bloqueadas: se alcanzó el límite diario simulado del 1%.");return;}
-    const units=Number($("units").value); if(!Number.isFinite(units)||units<=0)return;
+    const units=Number($("units").value);
+    if(!Number.isFinite(units)||units<=0)return;
+    const analysis=getSignal();
+    const risk=GoldScalpingEngine.plan({
+      direction, entry:lastPrice, atr:Number(analysis?.atr),
+      equity:balance, dailyLoss, units
+    });
+    if(!risk.allowed){
+      text("robot-status","ENTRADA BLOQUEADA");
+      text("robot-message",risk.reason);
+      return;
+    }
     cycle++;
-    basket=Array.from({length:5},(_,i)=>({id:i+1,direction,entry:lastPrice,current:lastPrice,units,profit:0}));
+    basket=Array.from({length:5},(_,i)=>GoldScalpingEngine.createPosition(i+1,direction,lastPrice,units,risk));
     waitingForReset=true;
     text("robot-message",`Cesta simulada ${cycle}: 5 ${direction} abiertas.`);
     render();
   }
   function updateBasket(){
     if(!basket.length)return;
-    basket.forEach(p=>{p.current=lastPrice;const d=p.direction==="BUY"?lastPrice-p.entry:p.entry-lastPrice;p.profit=d*p.units;});
+    let exitReason=null;
+    basket.forEach(p=>{
+      const reason=GoldScalpingEngine.manage(p,lastPrice);
+      if(reason && !exitReason) exitReason=reason;
+    });
+    if(exitReason){
+      closeBasket(exitReason);
+      return;
+    }
     const net=basket.reduce((s,p)=>s+p.profit,0)-costUsd();
     text("basket-profit",(net>=0?"+":"")+money(net)+" $");
     if(net>=targetUsd()) closeBasket("OBJETIVO NETO");
