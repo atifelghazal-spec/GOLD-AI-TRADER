@@ -12,7 +12,7 @@
       <header class="topbar"><div><div class="brand">GOLD <span>AI</span> TRADER</div><div class="subtitle">AI MARKET ANALYSIS · MULTI-ASSET SIMULATOR</div></div><div class="connection"><span id="dot" class="dot"></span><span id="connection">DESCONECTADO</span></div></header>
       <div class="dashboard">
         <section class="left-column">
-          <section class="hero"><div class="section-label">MERCADO · <span id="market-name">XAU/USD</span></div><div class="price" id="price">---.-- <small>USD</small></div><div class="price-info"><span id="updated">Esperando cotización...</span><span class="market-tag" id="market-tag">ORO / USD</span></div><div class="chart-wrap"><svg id="price-chart" viewBox="0 0 600 180" preserveAspectRatio="none"><line x1="0" y1="45" x2="600" y2="45" class="chart-grid"/><line x1="0" y1="90" x2="600" y2="90" class="chart-grid"/><line x1="0" y1="135" x2="600" y2="135" class="chart-grid"/><polyline id="chart-line" points="" class="chart-line"/></svg><div class="chart-footer"><span>ÚLTIMAS MUESTRAS</span><span id="sample-count">0 / 30</span></div></div></section>
+          <section class="hero"><div class="section-label">MERCADO · <span id="market-name">XAU/USD</span></div><div class="price" id="price">---.-- <small>USD</small></div><div class="price-info"><span id="updated">Esperando cotización...</span><span class="market-tag" id="market-tag">ORO / USD</span></div><div class="chart-wrap"><svg id="price-chart" viewBox="0 0 600 180" preserveAspectRatio="none"><line x1="0" y1="45" x2="600" y2="45" class="chart-grid"/><line x1="0" y1="90" x2="600" y2="90" class="chart-grid"/><line x1="0" y1="135" x2="600" y2="135" class="chart-grid"/><polyline id="chart-line" points="" class="chart-line"/></svg><div class="chart-footer"><span>ÚLTIMAS MUESTRAS</span><span id="sample-count">0 / 21</span></div></div></section>
           <section class="robot-card"><div><div class="section-label">ESTADO DEL ROBOT</div><div id="robot-status" class="robot-status">PREPARADO</div><div id="robot-message" class="muted">Pulsa INICIAR ROBOT para comenzar.</div></div><div class="robot-icon">AI</div></section>
           <section class="signal-card"><div class="section-label">SEÑAL DEL MERCADO · IA</div><div id="signal" class="signal wait">WAIT</div><div id="signal-detail" class="muted">Esperando datos suficientes para confirmar la tendencia.</div></section>
           <section class="section-card ai-analysis"><div class="section-heading">ANÁLISIS INTELIGENTE DEL MERCADO</div><div class="ai-grid"><div><span>TENDENCIA EMA 9 / 21</span><strong id="ai-trend">—</strong></div><div><span>RSI (14)</span><strong id="ai-rsi">—</strong></div><div><span>ATR (14)</span><strong id="ai-atr">—</strong></div><div><span>FUERZA DE SEÑAL</span><strong id="ai-score">—</strong></div></div><p id="ai-explanation" class="muted">La IA analizará tendencia, impulso y volatilidad cuando haya suficientes muestras.</p></section>
@@ -111,7 +111,7 @@
     GoldPriceFeed.setMarket(market);
     text("market-name",market==="XAUUSD"?"XAU/USD":"BTC/USD");
     text("market-tag",market==="XAUUSD"?"ORO / USD":"BITCOIN / USD");
-    text("sample-count","0 / 30");
+    text("sample-count","0 / 21");
     signal("WAIT","Cambio automático de mercado. Recogiendo nuevas muestras.");
     GoldPriceFeed.start(onPrice,msg=>text("robot-message",msg));
     text("robot-message",`Cambio automático: ${market}. Recogiendo datos nuevos.`);
@@ -121,8 +121,8 @@
     if(!running)return;
     if(refreshAutomaticMarket()) return;
     lastPrice=Number(data.price);$("dot").classList.add("connected");text("connection","PRECIO RECIBIDO");text("price",money(lastPrice)+" USD");text("updated","Actualizado: "+new Date(data.updatedAt).toLocaleTimeString());
-    const prev=samples.length?samples[samples.length-1].close:lastPrice;samples.push({open:prev,high:Math.max(prev,lastPrice),low:Math.min(prev,lastPrice),close:lastPrice});if(samples.length>200)samples.shift();text("sample-count",`${samples.length} / 30`);drawChart();
-    if(samples.length<30){text("robot-status","RECOGIENDO DATOS");text("robot-message","Recibiendo precios para el análisis. Todavía no se abren operaciones.");signal("WAIT","Se necesitan 30 muestras para analizar.");return;}
+    const prev=samples.length?samples[samples.length-1].close:lastPrice;samples.push({open:prev,high:Math.max(prev,lastPrice),low:Math.min(prev,lastPrice),close:lastPrice});if(samples.length>200)samples.shift();text("sample-count",`${samples.length} / 21`);drawChart();
+    if(samples.length<21){text("robot-status","RECOGIENDO DATOS");text("robot-message","Recibiendo precios para el análisis. Todavía no se abren operaciones.");signal("WAIT","Se necesitan 21 muestras para analizar.");return;}
     const analysis=getSignal();renderAI(analysis);const action=analysis.valid?analysis.action:"WAIT";lastSignal=action;signal(action,action==="WAIT"?"No hay confluencia suficiente entre tendencia e impulso.":"Confluencia técnica detectada. Señal experimental, no garantía.");
     if(basket.length){updateBasket();text("robot-status","CESTA ACTIVA");}
     else if(!locked&&$("auto").checked&&action!=="WAIT"&&!waitingForReset){const allowed=mode==="BOTH"||mode==="AI"||(mode==="BUY"&&action==="BUY")||(mode==="SELL"&&action==="SELL");if(allowed)openCycle(action);else text("robot-message","La señal no coincide con el modo seleccionado.");}
@@ -134,7 +134,7 @@
   $("start").addEventListener("click",start);$("stop").addEventListener("click",stop);$("close").addEventListener("click",()=>closeBasket("CIERRE MANUAL"));
   $("target").addEventListener("input",e=>text("target-value",Number(e.target.value).toFixed(2).replace(".",",")+" €"));
   $("lock").addEventListener("change",e=>{locked=e.target.checked;text("robot-message",locked?"Entradas bloqueadas. Las operaciones abiertas siguen vigiladas.":"Entradas desbloqueadas.");});
-  $("market-select").addEventListener("change",e=>{marketMode=e.target.value;market=marketMode==="AUTO"?todayMarket():marketMode;samples=[];waitingForReset=false;if(running){GoldPriceFeed.setMarket(market);GoldPriceFeed.start(onPrice,msg=>text("robot-message",msg));}text("market-name",market==="XAUUSD"?"XAU/USD":"BTC/USD");text("market-tag",market==="XAUUSD"?"ORO / USD":"BITCOIN / USD");text("sample-count","0 / 30");signal("WAIT","Recogiendo datos del mercado seleccionado.");});
+  $("market-select").addEventListener("change",e=>{marketMode=e.target.value;market=marketMode==="AUTO"?todayMarket():marketMode;samples=[];waitingForReset=false;if(running){GoldPriceFeed.setMarket(market);GoldPriceFeed.start(onPrice,msg=>text("robot-message",msg));}text("market-name",market==="XAUUSD"?"XAU/USD":"BTC/USD");text("market-tag",market==="XAUUSD"?"ORO / USD":"BITCOIN / USD");text("sample-count","0 / 21");signal("WAIT","Recogiendo datos del mercado seleccionado.");});
   ["buy-mode","sell-mode","both-mode","auto-mode"].forEach(id=>$(id).addEventListener("click",()=>{document.querySelectorAll(".mode-button").forEach(b=>b.classList.remove("selected"));$(id).classList.add("selected");mode=id==="buy-mode"?"BUY":id==="sell-mode"?"SELL":id==="auto-mode"?"AI":"BOTH";}));
   // Selección automática por día: oro entre semana y Bitcoin en fin de semana.
   $("market-select").value="AUTO";text("market-name",market==="XAUUSD"?"XAU/USD":"BTC/USD");text("market-tag",market==="XAUUSD"?"ORO / USD":"BITCOIN / USD");

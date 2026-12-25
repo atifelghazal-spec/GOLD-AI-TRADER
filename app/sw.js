@@ -1,4 +1,4 @@
-const CACHE = "gold-ai-v4";
+const CACHE = "gold-ai-v6";
 
 const FILES = [
   "./",
@@ -13,7 +13,8 @@ const FILES = [
   "./js/ai/risk-manager.js",
   "./js/ai/learning-engine.js",
   "./js/ai/ai-engine.js",
-  "./js/ai/price-feed.js"
+  "./js/ai/price-feed.js",
+  "./js/ai/scalping-engine.js"
 ];
 
 self.addEventListener("install", event => {

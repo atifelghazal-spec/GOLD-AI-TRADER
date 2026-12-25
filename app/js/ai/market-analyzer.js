@@ -9,8 +9,8 @@ window.GoldMarketAnalyzer = (() => {
   }
 
   function analyze(candles, symbol = "XAUUSD") {
-    if (!Array.isArray(candles) || candles.length < 30) {
-      return {valid:false, action:"WAIT", reason:"Esperando 30 muestras"};
+    if (!Array.isArray(candles) || candles.length < 21) {
+      return {valid:false, action:"WAIT", reason:"Esperando 21 muestras"};
     }
 
     const valid = candles.every(c =>
