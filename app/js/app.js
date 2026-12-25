@@ -24,7 +24,7 @@
           <section class="section-card"><div class="section-heading">ESTADÍSTICAS</div><div class="stats-grid compact"><div class="stat-card"><div class="section-label">CICLOS CERRADOS</div><div id="cycles" class="stat-value">0</div></div><div class="stat-card"><div class="section-label">OPERACIONES</div><div id="trades" class="stat-value">0</div></div><div class="stat-card"><div class="section-label">VICTORIAS</div><div id="wins" class="stat-value">0</div></div><div class="stat-card"><div class="section-label">PÉRDIDAS DIARIAS</div><div id="daily-loss" class="stat-value">0,00 $</div></div></div></section>
         </aside>
       </div>
-      <section class="controls"><button id="start" class="start-button">▶ INICIAR ROBOT</button><button id="stop" class="stop-button">■ DETENER ROBOT</button><button id="close" class="close-button">CERRAR CESTA</button></section>
+      <section class="controls"><button id="start" class="start-button">▶ INICIAR ROBOT</button><button id="stop-btn" class="stop-button">■ DETENER ROBOT</button><button id="close" class="close-button">CERRAR CESTA</button></section>
       <section class="section-card"><div class="section-heading">HISTORIAL DE CICLOS</div><div class="table-scroll"><table><thead><tr><th>CICLO</th><th>MERCADO</th><th>DIRECCIÓN</th><th>OPERACIONES</th><th>RESULTADO</th></tr></thead><tbody id="history"><tr><td colspan="5" class="empty-cell">Todavía no hay ciclos cerrados.</td></tr></tbody></table></div></section>
       <div class="disclaimer"><strong>ANÁLISIS DE MERCADO Y OPERACIONES SIMULADAS.</strong> La IA utiliza indicadores técnicos (EMA, RSI y ATR) sobre precios públicos. Las cinco posiciones, el balance y los beneficios son simulados; no se envían órdenes reales y no se garantizan beneficios.</div>
     </div>`;
@@ -59,6 +59,7 @@
       text("robot-message",risk.reason);
       return;
     }
+    if(5*units*risk.targetDistance<=costUsd()){text("robot-status","ENTRADA BLOQUEADA");text("robot-message","El beneficio posible no cubre el coste estimado.");return;}
     cycle++;
     basket=Array.from({length:5},(_,i)=>GoldScalpingEngine.createPosition(i+1,direction,lastPrice,units,risk));
     waitingForReset=true;
@@ -131,7 +132,7 @@
   }
   function start(){if(running)return;running=true;samples=[];waitingForReset=false;GoldPriceFeed.setMarket(market);text("robot-status","CONECTANDO");text("robot-message","Conectando al precio público. Modo simulación.");text("connection","CONECTANDO");$("dot").classList.remove("connected");GoldPriceFeed.start(onPrice,msg=>{text("robot-status","ERROR DE PRECIO");text("robot-message",msg);text("connection","SIN PRECIO");$("dot").classList.remove("connected");});}
   function stop(){running=false;GoldPriceFeed.stop();text("robot-status","DETENIDO");text("robot-message","Análisis detenido. La cesta simulada permanece abierta hasta cerrarla manualmente o reiniciar.");text("connection","DESCONECTADO");$("dot").classList.remove("connected");}
-  $("start").addEventListener("click",start);$("stop").addEventListener("click",stop);$("close").addEventListener("click",()=>closeBasket("CIERRE MANUAL"));
+  $("start").addEventListener("click",start);$("stop-btn").addEventListener("click",stop);$("close").addEventListener("click",()=>closeBasket("CIERRE MANUAL"));
   $("target").addEventListener("input",e=>text("target-value",Number(e.target.value).toFixed(2).replace(".",",")+" €"));
   $("lock").addEventListener("change",e=>{locked=e.target.checked;text("robot-message",locked?"Entradas bloqueadas. Las operaciones abiertas siguen vigiladas.":"Entradas desbloqueadas.");});
   $("market-select").addEventListener("change",e=>{marketMode=e.target.value;market=marketMode==="AUTO"?todayMarket():marketMode;samples=[];waitingForReset=false;if(running){GoldPriceFeed.setMarket(market);GoldPriceFeed.start(onPrice,msg=>text("robot-message",msg));}text("market-name",market==="XAUUSD"?"XAU/USD":"BTC/USD");text("market-tag",market==="XAUUSD"?"ORO / USD":"BITCOIN / USD");text("sample-count","0 / 21");signal("WAIT","Recogiendo datos del mercado seleccionado.");});

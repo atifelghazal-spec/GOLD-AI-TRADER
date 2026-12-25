@@ -1,4 +1,4 @@
-const CACHE = "gold-ai-v6";
+const CACHE = "gold-ai-v7";
 
 const FILES = [
   "./",
